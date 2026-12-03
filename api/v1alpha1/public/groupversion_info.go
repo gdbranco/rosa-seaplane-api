@@ -21,6 +21,8 @@ var (
 			&AccountFeatureGate{}, &AccountFeatureGateList{},
 			&ManagementCluster{}, &ManagementClusterList{},
 			&Placement{}, &PlacementList{},
+			&AWSAccountAssociation{}, &AWSAccountAssociationList{},
+			&SeaplaneConfig{}, &SeaplaneConfigList{},
 		)
 		return nil
 	})
