@@ -16,6 +16,8 @@ spec:
     metadata:
       labels:
         {{- include "seaplane-operator.selectorLabels" . | nindent 8 }}
+      annotations:
+        checksum/installer-role-config: {{ include (print $.Template.BasePath "/installer-role-configmap.yaml") . | sha256sum }}
     spec:
       serviceAccountName: {{ include "seaplane-operator.serviceAccountName" . }}
       securityContext:
@@ -45,6 +47,8 @@ spec:
                   key: {{ .Values.postgres.secretKey | default "dsn" }}
             - name: REPLICA_COUNT
               value: {{ .Values.replicaCount | quote }}
+            - name: INSTALLER_ROLE_CONFIG_FILE
+              value: /etc/seaplane-operator/installer-role/config.yaml
             {{- if .Values.alertmanager.url }}
             - name: ALERTMANAGER_URL
               value: {{ .Values.alertmanager.url | quote }}
@@ -67,6 +71,10 @@ spec:
             - name: ECR_MIRROR_BASE_SECRET_NAME
               value: {{ .Values.ecrMirror.baseSecretName | quote }}
             {{- end }}
+          volumeMounts:
+            - name: installer-role-config
+              mountPath: /etc/seaplane-operator/installer-role
+              readOnly: true
           ports:
             - name: health
               containerPort: 8081
@@ -87,6 +95,10 @@ spec:
           resources:
             {{- toYaml . | nindent 12 }}
           {{- end }}
+      volumes:
+        - name: installer-role-config
+          configMap:
+            name: {{ include "seaplane-operator.fullname" . }}-installer-role
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
