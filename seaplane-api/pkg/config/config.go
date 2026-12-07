@@ -1,6 +1,10 @@
 package config
 
-import "time"
+import (
+	"time"
+
+	seaplanecommon "github.com/openshift-online/rosa-seaplane-api/seaplane-common"
+)
 
 type Config struct {
 	Server    ServerConfig
@@ -12,20 +16,10 @@ type Config struct {
 	InstallerRole *InstallerRoleConfig
 }
 
-// InstallerRoleConfig is approved service configuration, never request input.
-type InstallerRoleConfig struct {
-	FormatVersion             int                 `yaml:"formatVersion"`
-	EnvironmentID             string              `yaml:"environmentId"`
-	JumpRoleARN               string              `yaml:"jumpRoleArn"`
-	InstallerManagedPolicyARN string              `yaml:"installerManagedPolicyArn"`
-	TrustTemplateVersion      string              `yaml:"trustTemplateVersion"`
-	AccountAccess             AccountAccessConfig `yaml:"accountAccess"`
-}
+// InstallerRoleConfig is approved service configuration, shared with the operator.
+type InstallerRoleConfig = seaplanecommon.InstallerRoleConfig
 
-type AccountAccessConfig struct {
-	TableARN    string `yaml:"tableArn"`
-	TableRegion string `yaml:"tableRegion"`
-}
+type AccountAccessConfig = seaplanecommon.AccountAccessConfig
 
 type RateLimitConfig struct {
 	Enabled       bool
