@@ -149,7 +149,7 @@ func main() {
 		setupLog.Error(err, "Failed to configure installer-role assumption")
 		os.Exit(1)
 	}
-	preflightRunner, err := preflight.NewRunner(*preflightConfig.InstallerRole, associationReader, roleAssumer)
+	preflightRunner, err := preflight.NewRunner(*preflightConfig.InstallerRole, roleAssumer)
 	if err != nil {
 		setupLog.Error(err, "Failed to configure preflight runner")
 		os.Exit(1)
@@ -217,6 +217,7 @@ func main() {
 		EventRouter:                eventRouter,
 		PreflightPolicy:            preflightPolicy,
 		PreflightConfigFingerprint: preflightConfig.Fingerprint(),
+		PreflightAssociationStore:  associationReader,
 		MaxConcurrentReconciles:    maxConcurrentReconciles,
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "Failed to create controller", "controller", "cluster")
